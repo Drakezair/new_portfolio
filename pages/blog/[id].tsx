@@ -1,117 +1,110 @@
-import { NotionRenderer } from 'react-notion-x';
-import { GetServerSidePropsContext, PreviewData } from 'next';
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
+import type { GetStaticPaths, GetStaticProps } from 'next';
+import Head from 'next/head';
 import { NotionAPI } from 'notion-client';
-import { ExtendedRecordMap } from 'notion-types';
-import { ParsedUrlQuery } from 'querystring';
+import type { CodeBlock, ExtendedRecordMap } from 'notion-types';
+import { NotionRenderer } from 'react-notion-x';
 
-import MainLayout from '@/modules/Common/Layout/MainLayout';
-import { getPage } from '@/modules/Common/libs/notion/api';
-import {
-  DatabaseQuery,
-  PageRetrieve,
-} from '@/modules/Common/libs/notion/api.types';
-import { Image } from '@/modules/Common/UI';
+import Layout from '@/components/Layout';
+import NotionCode from '@/components/NotionCode';
+import { home } from '@/content/home';
+import { getPost, normaliseId, type Post } from '@/lib/notion';
+import { href, type Locale } from '@/lib/site';
 
-const Code = dynamic(() =>
-  import('react-notion-x/build/third-party/code').then((m) => m.Code)
-);
-const Collection = dynamic(() =>
-  import('react-notion-x/build/third-party/collection').then(
-    (m) => m.Collection
-  )
-);
-const Equation = dynamic(() =>
-  import('react-notion-x/build/third-party/equation').then((m) => m.Equation)
-);
-const Pdf = dynamic(
-  () => import('react-notion-x/build/third-party/pdf').then((m) => m.Pdf),
-  {
-    ssr: false,
-  }
-);
-const Modal = dynamic(
-  () => import('react-notion-x/build/third-party/modal').then((m) => m.Modal),
-  {
-    ssr: false,
-  }
-);
-const notion = new NotionAPI();
+export const config = { unstable_runtimeJS: false };
 
-export async function getServerSideProps(
-  context: GetServerSidePropsContext<ParsedUrlQuery, PreviewData>
-) {
-  const { id } = context.query as { id: string };
-  if (!id)
-    return {
-      redirect: {
-        permanent: false,
-        destination: '/blog',
-      },
-    };
-
-  try {
-    const recordMap = await notion.getPage(id);
-    const details: PageRetrieve = await getPage(id);
-    if (!details?.cover) {
-      throw new Error('fail');
-    }
-    return {
-      props: {
-        details,
-        recordMap,
-      },
-    };
-  } catch (err) {
-    return {
-      redirect: {
-        permanent: false,
-        destination: '/blog',
-      },
-    };
-  }
+interface Props {
+  locale: Locale;
+  post: Post;
+  recordMap: ExtendedRecordMap;
 }
 
-export default function BlogDetail({
-  recordMap,
-  details,
-}: {
-  recordMap: ExtendedRecordMap;
-  details: DatabaseQuery;
-}) {
-  const router = useRouter();
-  const { id } = router.query;
-  const Seo = {
-    title: `${details?.properties.Name.title[0].plain_text}`,
-    description: details?.properties.Description.rich_text[0].plain_text,
-    ogtitle: `${details?.properties.Name.title[0].plain_text}`,
-    ogurl: `https//luisandrade.me/blog/${id}`,
-    ogimage:
-      details?.cover?.type === 'file'
-        ? details?.cover?.file?.url
-        : details?.cover?.external?.url,
-    ogtype: 'article',
-  };
+// Posts render on first visit and refresh every 30 minutes, inside the hour
+// that Notion's signed image URLs stay valid.
+export const getStaticPaths: GetStaticPaths = async () => ({
+  paths: [],
+  fallback: 'blocking',
+});
 
+export const getStaticProps: GetStaticProps<Props> = async ({
+  params,
+  locale,
+}) => {
+  const id = normaliseId(String(params?.id ?? ''));
+  if (!id) return { notFound: true, revalidate: 60 };
+
+  const post = await getPost(id);
+  if (!post) return { notFound: true, revalidate: 60 };
+
+  try {
+    const recordMap = await new NotionAPI().getPage(id);
+    return {
+      props: { locale: locale === 'es' ? 'es' : 'en', post, recordMap },
+      revalidate: 1800,
+    };
+  } catch (err) {
+    console.error(err); // eslint-disable-line no-console
+    return { notFound: true, revalidate: 60 };
+  }
+};
+
+export default function BlogPost({ locale, post, recordMap }: Props) {
+  const t = home[locale].blog;
   return (
-    <MainLayout seo={Seo}>
-      <NotionRenderer
-        recordMap={recordMap}
-        fullPage={true}
-        darkMode={true}
-        disableHeader
-        components={{
-          nextImage: Image,
-          nextLink: Link,
-          Code,
-          Collection,
-          Equation,
-          Modal,
-          Pdf,
-        }}
-      />
-    </MainLayout>
+    <Layout
+      locale={locale}
+      path={`/blog/${post.id}`}
+      title={`${post.title}: Luis Andrade`}
+      description={post.description || post.title}
+      image={post.image}
+      type='article'
+    >
+      <Head>
+        {/* Notion's own styles only where Notion renders (they reset focus outlines page-wide) */}
+        <link rel='stylesheet' href='/assets/notion/notion.css' />
+        <link rel='stylesheet' href='/assets/notion/prism.css' />
+      </Head>
+      <article className='post' lang='es'>
+        <div className='wrap'>
+          <header className='post__head'>
+            <a
+              className='link post__back'
+              href={href('/blog', locale)}
+              lang={locale}
+            >
+              {t.back}
+            </a>
+            <h1 className='page-title'>{post.title}</h1>
+            {post.description ? (
+              <p className='page__lead'>{post.description}</p>
+            ) : null}
+            {post.tags.length ? (
+              <p className='post__tags'>
+                {post.tags
+                  .filter((tag) => tag !== 'New')
+                  .map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+              </p>
+            ) : null}
+          </header>
+          {post.image ? (
+            <figure className='post__cover'>
+              <img src={post.image} alt='' />
+            </figure>
+          ) : null}
+          <NotionRenderer
+            recordMap={recordMap}
+            fullPage={false}
+            darkMode={false}
+            disableHeader
+            components={{
+              Code: ({ block }: { block: CodeBlock }) => (
+                <NotionCode block={block} recordMap={recordMap} />
+              ),
+            }}
+          />
+        </div>
+      </article>
+    </Layout>
   );
 }

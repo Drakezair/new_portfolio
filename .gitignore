@@ -34,3 +34,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design checks (tasteskill)
+/.taste-skill/
+/shots/
+.env*
+/.next-dev/

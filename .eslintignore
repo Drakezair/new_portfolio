@@ -1,4 +1,6 @@
-.\amplify
-.\cypress
-.\src\stories
-!.stories
+node_modules
+.next
+public/assets
+.agents
+.claude
+.taste-skill

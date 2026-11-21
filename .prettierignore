@@ -50,3 +50,9 @@ src/graphql/shema.json
 src/API.TS
 ./src/stories
 ./src/graphql/
+# design kit and agent tooling
+public/assets
+.agents
+.claude
+.taste-skill
+yarn.lock

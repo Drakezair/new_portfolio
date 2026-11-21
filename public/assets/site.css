@@ -1,0 +1,142 @@
+/* Page CSS for luisandrade.me: only what sits inside a visual, plus the blog pages,
+   which are not part of the kit. Tokens come from system.css. */
+
+/* home: one panel height per card group */
+#work .panel { --p-h: 340px; }
+#writing .panel { --p-h: 220px; }
+/* phone: two-screen sections whose pictures fill the second screen, never a half-empty one */
+@media (max-width: 639px) {
+  #work .panel { --p-h: 400px; }
+  #writing .panel { --p-h: 200px; }
+  #experience .ic-cell__meta { display: none; }
+  #experience .ic-cell { padding: var(--s-4); }
+}
+#work .ui-voice, #work .ui-chat { text-align: left; }
+.post-card .panel > .frame__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* the process step's windows sit whole inside the lit frame */
+#process .mo-pc__visual--lit > .ui { width: min(100%, 440px); }
+
+/* ---------------------------------------------------------------- blog */
+.page { padding-top: calc(var(--nav) + var(--s-8)); padding-bottom: var(--s-9); }
+.page h1, .post h1 { font: var(--display-weight) var(--t-h2)/1.08 var(--font-display); letter-spacing: var(--display-tracking); margin: 0; }
+.page__lead { font-size: var(--t-lead); line-height: 1.5; color: var(--ink); max-width: 56ch; margin: var(--s-4) 0 0; }
+
+.blog-tools { display: grid; gap: var(--s-5); margin-block: var(--s-7) var(--s-8); }
+.blog-search { display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: end; }
+.blog-search .field { flex: 1 1 280px; max-width: 480px; margin: 0; }
+.blog-tags { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.blog-tags a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-4); border-radius: 999px;
+  border: 1px solid var(--line); font-size: var(--t-small); font-weight: 500; color: var(--ink); text-decoration: none; }
+.blog-tags a:hover { border-color: var(--line-strong, var(--ink)); }
+.blog-tags a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.blog-count { color: var(--muted); font-size: var(--t-small); margin: 0 0 var(--s-5); }
+.blog-grid { row-gap: var(--s-8); }
+.blog-grid .panel { --p-h: 220px; }
+.blog-empty { max-width: 56ch; }
+
+.post { padding-top: calc(var(--nav) + var(--s-7)); padding-bottom: var(--s-9); }
+.post__head { max-width: 760px; }
+.post__back { display: inline-block; margin-bottom: var(--s-6); }
+.post__tags { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-5); color: var(--muted); font-size: var(--t-label); font-weight: 500; }
+.post__cover { margin: var(--s-7) 0 0; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 16 / 9; max-width: 1040px; background: var(--g-alt, var(--surface)); }
+.post__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* react-notion-x inside the site's type and colours */
+.post .notion { --fg-color: var(--ink); --bg-color: transparent; font-family: var(--font-text); color: var(--ink); }
+.post .notion-page { width: 100%; max-width: 760px; padding: 0; margin: var(--s-7) 0 0; }
+.post .notion-text, .post .notion-list li { font-size: 18px; line-height: 1.7; }
+.post .notion-h { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -0.02em; }
+.post .notion-h1 { font-size: 32px; } .post .notion-h2 { font-size: 26px; } .post .notion-h3 { font-size: 21px; }
+.post .notion-link { color: var(--action); border-bottom-color: currentColor; }
+.post .notion-code { border-radius: var(--r-md); font-size: 14px; }
+.post .notion-asset-wrapper img { border-radius: var(--r-md); }
+.post .notion-title, .post .notion-page-icon-hero, .post .notion-page-cover-wrapper { display: none; }
+@media (max-width: 639px) {
+  .post .notion-text, .post .notion-list li { font-size: 17px; }
+}
+
+/* the brand's yellow is the flat ground every agent window stands on (panels, the hero frame, the
+   process frame); kind other stays flat: no gradient, grain or effect */
+:root { --ground-bg: var(--p-accent); --ground-surface: #ffe14d; --ground-ink: var(--p-ink); --ground-muted: #4a4000; --ground-accent: var(--p-ink); }
+.hero__ui { background: var(--ground-bg); border-radius: var(--r-lg); overflow: hidden; }
+.services__diagram { background: var(--g-alt, var(--p-surface)); border-radius: var(--r-lg); }
+
+/* work: the calendar card shows the week's booked appointments, not the month grid */
+#work .ui-calendar .ui-cal__dow, #work .ui-calendar .ui-cal__days { display: none; }
+#work .ui-calendar .ui-cal__events { border-top: 0; }
+
+/* hero: the chat is one whole window, its input showing, on the yellow */
+.hero__chat { bottom: auto; }
+.hero__chat > .ui-chat { height: auto; }
+
+/* services: the diagram keeps its drawing room when the split stacks */
+@media (min-width: 1024px) { .services__diagram { height: 100%; } }
+@media (max-width: 1023px) { .services__diagram { min-height: 380px; margin-top: var(--s-6); } }
+/* the kit's focus ring inside Notion content, which resets outlines */
+.post .notion :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+
+/* the hero chat is a picture: its input reads as inert */
+.hero__chat .ui-chat__input { opacity: 0.55; }
+
+/* ---------------------------------------------------------------- split2
+   A section that is one composition from 640px but two phone screens (.g2m): its .wrap holds two
+   children, the first screen's .split2__first and the rest. From 640px both dissolve into one grid. */
+@media (min-width: 640px) {
+  main > section.section > .wrap.split2 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--card-gap); align-content: start; }
+  .split2 > .split2__first, .split2 > .split2__rest { display: contents; }
+  .split2 > *, .split2 > .split2__first > *, .split2 > .split2__rest > * { grid-column: 1 / -1; }
+  #work .w-a { grid-column: 1 / 7; } #work .w-b { grid-column: 7 / -1; }
+  #writing .post-card { grid-column: span 4; }
+  main > #faq.section > .wrap.split2 { row-gap: 0; }
+  #faq .faq-head { grid-column: 1 / 6; grid-row: 1 / span 2; }
+  #faq .faq-a { grid-column: 7 / -1; grid-row: 1; } #faq .faq-b { grid-column: 7 / -1; grid-row: 2; }
+}
+#faq .faq-b > .faq__item:first-child { padding-top: var(--s-5); }
+/* the tablet keeps the desktop's two columns, so each section stays one screen */
+@media (min-width: 640px) and (max-width: 1023px) {
+  #services .grid > .split-col, #experience .grid > :first-child { grid-column: 1 / 7; }
+  #services .grid > .services__diagram, #experience .grid > :last-child { grid-column: 7 / -1; margin-top: 0; }
+  #experience .ic-grid--cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #work .panel { --p-h: 300px; }
+  #writing .panel { --p-h: 150px; }
+}
+@media (max-width: 639px) {
+  #faq .faq-head { margin-bottom: var(--s-6); }
+  #faq .faq-b > .faq__item:first-child { padding-top: 0; }
+  .split2__rest { display: grid; row-gap: var(--s-8); }
+  #work .w-b .panel { --p-h: 480px; }
+  #work .w-a .panel { --p-h: 260px; }
+  /* services and experience: the split's two columns become the two phone screens */
+  #services > .wrap > .grid, #experience > .wrap > .grid { display: contents; }
+  #services .services__diagram { height: 100%; min-height: 0; margin-top: 0; }
+  /* the steps at rest fill two phone screens */
+  main > #process[data-moment]:not(.is-live) { min-height: calc(2 * 100lvh); }
+  /* the first phone screen's trims: the stack is named in each row's line already */
+  #services .rows__value { display: none; }
+  #experience .rows > li { padding-block: var(--s-3); }
+}
+
+/* experience below 1024: each company's line runs under its name and years, on one line */
+@media (max-width: 1023px) {
+  #experience .rows > li > p { grid-column: 1 / -1; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* the calendar's 280px minimum fits the half-width card */
+  #work .w-b .at-rise { --ax: 16px !important; } /* beats the fragment's inline placement */
+  /* the steps at rest fit one tablet screen */
+  #process .mo-pc__visual--lit { aspect-ratio: 16 / 9; padding: var(--s-4); }
+  #experience .rows > li { padding-block: var(--s-3); }
+  #experience .ic-cell__meta { display: none; }
+}
+
+/* Desktop: a short window (a laptop, 1440x760) must not lay a section's last rows over the next one.
+   The kit fixes each section at its screens from 1280 up; here it keeps them as a minimum and grows,
+   as it already does from 640 to 1279. The pinned-chapters moment keeps its own height. */
+@media (min-width: 1280px) {
+  main > section.section:not(.hero, #process), footer.closing {
+    height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh);
+    display: flex; flex-direction: column;
+  }
+  main > section.section:not(.hero, #process) > .wrap, footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+}

@@ -1,31 +1,13 @@
 module.exports = {
-  env: {
-    browser: true,
-    es2021: true,
-    node: true,
-  },
+  root: true,
   plugins: ['@typescript-eslint', 'simple-import-sort', 'unused-imports'],
   extends: [
-    'eslint:recommended',
-    'next',
     'next/core-web-vitals',
     'plugin:@typescript-eslint/recommended',
     'prettier',
-    'plugin:storybook/recommended',
   ],
   rules: {
-    'no-unused-vars': 'off',
     'no-console': 'warn',
-    '@typescript-eslint/explicit-module-boundary-types': 'off',
-    'react/display-name': 'off',
-    'react/jsx-curly-brace-presence': [
-      'warn',
-      {
-        props: 'never',
-        children: 'never',
-      },
-    ],
-    //#region  //*=========== Unused Import ===========
     '@typescript-eslint/no-unused-vars': 'off',
     'unused-imports/no-unused-imports': 'warn',
     'unused-imports/no-unused-vars': [
@@ -37,53 +19,18 @@ module.exports = {
         argsIgnorePattern: '^_',
       },
     ],
-    //#endregion  //*======== Unused Import ===========
-
-    //#region  //*=========== Import Sort ===========
+    'simple-import-sort/imports': 'warn',
     'simple-import-sort/exports': 'warn',
-    'simple-import-sort/imports': [
-      'warn',
-      {
-        groups: [
-          // Packages `react` related packages come first.
-          ['^react', '^@?\\w'],
-          // ext library & side effect imports
-          ['^@?\\w', '^\\u0000'],
-          // {s}css files
-          ['^.+\\.s?css$'],
-          // Lib and hooks
-          ['^@/lib', '^@/hooks'],
-          // static data
-          ['^@/data'],
-          // components
-          ['^@/components', '^@/container'],
-          // zustand store
-          ['^@/store'],
-          // Other imports
-          ['^@/'],
-          // relative paths up until 3 level
-          [
-            '^\\./?$',
-            '^\\.(?!/?$)',
-            '^\\.\\./?$',
-            '^\\.\\.(?!/?$)',
-            '^\\.\\./\\.\\./?$',
-            '^\\.\\./\\.\\.(?!/?$)',
-            '^\\.\\./\\.\\./\\.\\./?$',
-            '^\\.\\./\\.\\./\\.\\.(?!/?$)',
-          ],
-          ['^@/types'],
-          // other that didnt fit in
-          ['^'],
-        ],
-      },
-    ],
-    //#endregion  //*======== Import Sort ===========
+    // Pages ship without React's runtime: plain <a> links do full page loads on purpose.
+    '@next/next/no-html-link-for-pages': 'off',
+    '@next/next/no-img-element': 'off',
+    '@next/next/no-css-tags': 'off',
+    '@next/next/no-sync-scripts': 'off',
   },
-  ignorePatterns: ['src/.storybook/*'],
-
-  globals: {
-    React: true,
-    JSX: true,
-  },
+  ignorePatterns: [
+    'public/assets/**',
+    '.agents/**',
+    '.claude/**',
+    '.taste-skill/**',
+  ],
 };
