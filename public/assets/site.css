@@ -4,13 +4,6 @@
 /* home: one panel height per card group */
 #work .panel { --p-h: 340px; }
 #writing .panel { --p-h: 220px; }
-/* phone: two-screen sections whose pictures fill the second screen, never a half-empty one */
-@media (max-width: 639px) {
-  #work .panel { --p-h: 400px; }
-  #writing .panel { --p-h: 200px; }
-  #experience .ic-cell__meta { display: none; }
-  #experience .ic-cell { padding: var(--s-4); }
-}
 #work .ui-voice, #work .ui-chat { text-align: left; }
 .post-card .panel > .frame__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
@@ -72,7 +65,6 @@
 
 /* services: the diagram keeps its drawing room when the split stacks */
 @media (min-width: 1024px) { .services__diagram { height: 100%; } }
-@media (max-width: 1023px) { .services__diagram { min-height: 380px; margin-top: var(--s-6); } }
 /* the kit's focus ring inside Notion content, which resets outlines */
 .post .notion :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 
@@ -80,9 +72,8 @@
 .hero__chat .ui-chat__input { opacity: 0.55; }
 
 /* ---------------------------------------------------------------- split2
-   A section that is one composition from 640px but two phone screens (.g2m): its .wrap holds two
-   children, the first screen's .split2__first and the rest. From 640px both dissolve into one grid. */
-@media (min-width: 640px) {
+   Work, FAQ and writing hold their parts in two groups; from 1024px both dissolve into one 12-column grid. */
+@media (min-width: 1024px) {
   main > section.section > .wrap.split2 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--card-gap); align-content: start; }
   .split2 > .split2__first, .split2 > .split2__rest { display: contents; }
   .split2 > *, .split2 > .split2__first > *, .split2 > .split2__rest > * { grid-column: 1 / -1; }
@@ -91,43 +82,92 @@
   main > #faq.section > .wrap.split2 { row-gap: 0; }
   #faq .faq-head { grid-column: 1 / 6; grid-row: 1 / span 2; }
   #faq .faq-a { grid-column: 7 / -1; grid-row: 1; } #faq .faq-b { grid-column: 7 / -1; grid-row: 2; }
-}
-#faq .faq-b > .faq__item:first-child { padding-top: var(--s-5); }
-/* the tablet keeps the desktop's two columns, so each section stays one screen */
-@media (min-width: 640px) and (max-width: 1023px) {
-  #services .grid > .split-col, #experience .grid > :first-child { grid-column: 1 / 7; }
-  #services .grid > .services__diagram, #experience .grid > :last-child { grid-column: 7 / -1; margin-top: 0; }
-  #experience .ic-grid--cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #work .panel { --p-h: 300px; }
-  #writing .panel { --p-h: 150px; }
-}
-@media (max-width: 639px) {
-  #faq .faq-head { margin-bottom: var(--s-6); }
-  #faq .faq-b > .faq__item:first-child { padding-top: 0; }
-  .split2__rest { display: grid; row-gap: var(--s-8); }
-  #work .w-b .panel { --p-h: 480px; }
-  #work .w-a .panel { --p-h: 260px; }
-  /* services and experience: the split's two columns become the two phone screens */
-  #services > .wrap > .grid, #experience > .wrap > .grid { display: contents; }
-  #services .services__diagram { height: 100%; min-height: 0; margin-top: 0; }
-  /* the steps at rest fill two phone screens */
-  main > #process[data-moment]:not(.is-live) { min-height: calc(2 * 100lvh); }
-  /* the first phone screen's trims: the stack is named in each row's line already */
-  #services .rows__value { display: none; }
-  #experience .rows > li { padding-block: var(--s-3); }
+  #faq .faq-b > .faq__item:first-child { padding-top: var(--s-5); }
 }
 
-/* experience below 1024: each company's line runs under its name and years, on one line */
+/* ---------------------------------------------------------------- below 1024: content flow
+   Phones, tablets and foldables (an open foldable is a near-square 700-900px screen) read one column
+   down the page. Sections are as tall as their content, never a screen padded out or cut short, and
+   every interface picture sits whole in its panel. */
 @media (max-width: 1023px) {
+  html[data-type] main > :is(section, .section):not(#process),
+  html[data-type] main > .hero,
+  html[data-type] footer.closing { height: auto; min-height: 0; display: block; }
+  html[data-type] main > :is(section, .section):not(.hero, #process),
+  html[data-type] footer.closing { padding: clamp(64px, 11vw, 96px) 0; }
+  html[data-type] main > .hero { padding-bottom: clamp(56px, 10vw, 80px); }
+  html[data-type] main > :is(section, .section) > .wrap,
+  html[data-type] footer.closing > .wrap { height: auto; display: block; }
+  html[data-type] main > :is(section, .section) > .wrap > * + *,
+  html[data-type] footer.closing > .wrap > * + * { margin-top: var(--s-8); }
+
+  /* hero: words, then the chat whole on the yellow */
+  html[data-type] .hero > .wrap { display: block; }
+  .hero--split .hero__grid { display: flex; flex-direction: column; }
+  .hero--split .hero__media { flex: none; height: auto; min-height: 0; margin-top: var(--s-7); }
+  .hero__text h1 { max-width: 18ch; }
+  .hero__text .hero__lead { max-width: 60ch; }
+
+  /* an interface on a panel is laid out in flow: the panel grows to it, nothing is cropped */
+  .hero__ui > .stage, #work .panel > .stage { position: relative; inset: auto; -webkit-mask: none; mask: none; padding: clamp(20px, 5vw, 40px) clamp(16px, 4vw, 40px); }
+  .hero__ui > .stage > *, #work .panel > .stage > * { position: relative; inset: auto; width: 100%; max-width: var(--fit-max, 100%); margin-inline: auto; }
+  .hero__ui > .stage > * > .ui, #work .panel > .stage > * > .ui { width: 100%; max-width: 100%; height: auto; }
+  #work .panel { --p-h: 0px; min-height: 0; flex: none; margin-bottom: 0; border-radius: var(--r-lg); }
+
+  /* services: the rows, then the diagram full width */
+  #services .grid { display: block; }
+  #services .services__diagram { height: clamp(340px, 62vw, 460px); min-height: 0; margin-top: var(--s-8); }
+  #services .split-col__end { margin-top: var(--s-6); }
+
+  /* work: the two cards side by side from 640px, stacked on a phone */
+  #work .split2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+  #work .split2__first { display: grid; gap: var(--s-8); }
+  #work .split2 > * + * { margin-top: 0; }
+  #work .card { height: auto; }
+
+  /* process at rest: each step's interface whole under its words */
+  html[data-type] main > #process[data-moment]:not(.is-live) { height: auto; min-height: 0; padding: clamp(64px, 11vw, 96px) 0; }
+  #process:not(.is-live) .mo-pc__visual--lit { aspect-ratio: auto; padding: clamp(20px, 5vw, 40px) clamp(16px, 4vw, 40px); margin-top: var(--s-4); border-radius: var(--r-lg); }
+  #process:not(.is-live) .mo-pc__visual--lit > .ui { width: min(100%, 480px); }
+  #process:not(.is-live) .mo-pc__step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); border-left: 0; border-top: 1px solid var(--line); padding: var(--s-6) 0 0; }
+  #process:not(.is-live) .mo-pc__step > * { grid-column: 1; grid-row: auto; }
+  #process .mo-pc__steps { gap: var(--s-8); }
+
+  /* experience: the companies, then the tools */
+  #experience .grid { display: block; }
+  #experience .grid > * + * { margin-top: var(--s-8); }
   #experience .rows > li > p { grid-column: 1 / -1; }
+  #experience .ic-grid--cols-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  /* faq: the heading, then every question */
+  #faq .split2, #faq .split2__first { display: block; }
+  #faq .faq-head { margin-bottom: var(--s-6); }
+  #faq .faq-b > .faq__item:first-child { padding-top: var(--s-5); }
+
+  /* writing: the heading, then the posts */
+  #writing .split2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-8); }
+  #writing .split2__first, #writing .split2__rest { display: contents; }
+  #writing .split2 > * + * { margin-top: 0; }
+  #writing .section-head { grid-column: 1 / -1; }
+  #writing .post-card { display: flex; flex-direction: column; }
+  #writing .panel { --p-h: 0px; min-height: 0; flex: none; aspect-ratio: 16 / 10; margin-top: auto; padding-top: 0; border-radius: var(--r-lg); }
+  #writing .post-card > p { margin-bottom: var(--s-5); }
+  #faq .faq-b { margin-top: 0; }
+
+  /* footer: the call, then the links */
+  footer.closing .closing__links { margin-top: var(--s-9); }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  /* the calendar's 280px minimum fits the half-width card */
-  #work .w-b .at-rise { --ax: 16px !important; } /* beats the fragment's inline placement */
-  /* the steps at rest fit one tablet screen */
-  #process .mo-pc__visual--lit { aspect-ratio: 16 / 9; padding: var(--s-4); }
-  #experience .rows > li { padding-block: var(--s-3); }
+  /* the two work cards keep a readable width: one under the other, each panel's window centred */
+  #work .card { max-width: 640px; }
+}
+@media (max-width: 639px) {
+  #writing .split2 { grid-template-columns: minmax(0, 1fr); }
+  #experience .ic-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #experience .ic-cell__meta { display: none; }
+  #experience .ic-cell { padding: var(--s-4); }
+  #experience .rows > li, #services .rows > li { padding-block: var(--s-3); }
+  #services .rows__value { display: none; }
 }
 
 /* Desktop: a short window (a laptop, 1440x760) must not lay a section's last rows over the next one.
