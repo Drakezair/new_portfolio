@@ -57,6 +57,7 @@ function PostCard({ post, locale }: { post: Post; locale: Locale }) {
     <a
       className='card card--row card--open post-card'
       href={href(`/blog/${post.id}`, locale)}
+      data-track='post-open'
       lang='es'
     >
       <h3>{post.title}</h3>
@@ -109,7 +110,11 @@ export default function HomePage({ locale, posts }: Props) {
                   {t.book}
                   <Arrow />
                 </a>
-                <a className='btn btn--secondary' href='#work'>
+                <a
+                  className='btn btn--secondary'
+                  href='#work'
+                  data-track='see-work'
+                >
                   {t.hero.second}
                 </a>
               </div>
@@ -236,7 +241,7 @@ export default function HomePage({ locale, posts }: Props) {
                 ))}
               </ul>
               <p className='split-col__end'>
-                <a className='link' href='#process'>
+                <a className='link' href='#process' data-track='see-process'>
                   {t.services.link}
                 </a>
               </p>
@@ -653,7 +658,7 @@ export default function HomePage({ locale, posts }: Props) {
                 ))}
               </ul>
               <p>
-                <a className='link' href={LINKS.cv}>
+                <a className='link' href={LINKS.cv} data-track='cv-download'>
                   {t.experience.cv}
                 </a>
               </p>
@@ -697,7 +702,7 @@ export default function HomePage({ locale, posts }: Props) {
               <h2 id='faq-h'>{t.faq.h2}</h2>
               <p className='muted'>{t.faq.line}</p>
               <p>
-                <a className='link' href='#contact'>
+                <a className='link' href='#contact' data-track='faq-book'>
                   {t.faq.link}
                 </a>
               </p>
@@ -730,7 +735,11 @@ export default function HomePage({ locale, posts }: Props) {
                 <h2 id='writing-h'>{t.writing.h2}</h2>
                 <p>{t.writing.line}</p>
               </div>
-              <a className='link' href={href('/blog', locale)}>
+              <a
+                className='link'
+                href={href('/blog', locale)}
+                data-track='read-blog'
+              >
                 {t.writing.link}
               </a>
             </div>

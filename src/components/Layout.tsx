@@ -140,6 +140,7 @@ export default function Layout({
               className='nav__link'
               href={otherLocalePath(href(path, locale), locale)}
               hrefLang={locale === 'en' ? 'es' : 'en'}
+              data-track='lang-switch'
               aria-label={t.nav.otherLabel}
             >
               {t.nav.other}
@@ -202,7 +203,12 @@ export default function Layout({
                   <ul>
                     {col.links.map((l) => (
                       <li key={l.label}>
-                        <a href={local(l.href)}>{l.label}</a>
+                        <a
+                          href={local(l.href)}
+                          data-track={`footer-${l.label}`}
+                        >
+                          {l.label}
+                        </a>
                       </li>
                     ))}
                   </ul>

@@ -115,6 +115,15 @@ export default class SiteDocument extends Document<{ locale: string }> {
           <NextScript />
           {/* Production pages ship no React runtime, so the kit can load at once. In `next dev` React
               still hydrates, and _app loads these after it does (a DOM changed first fails hydration). */}
+          {/* Umami (umami.ownlab.cloud): counts luisandrade.me only, so local and preview builds send
+              nothing. track.js adds the funnel events (sections read, Book a call, the Calendly booking). */}
+          <script
+            defer
+            src='https://umami.ownlab.cloud/script.js'
+            data-website-id='b8721900-36ab-4ce7-bf07-d03a538fb6ba'
+            data-domains='luisandrade.me'
+          />
+          <script defer src='/assets/track.js' />
           {process.env.NODE_ENV === 'production'
             ? KIT_SCRIPTS.map((src) => (
                 <script key={src} type='module' src={src} />
